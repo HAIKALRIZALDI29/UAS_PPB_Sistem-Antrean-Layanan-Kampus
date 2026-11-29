@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/utils/date_utils.dart';
+import '../models/daily_counter_model.dart';
 import '../models/service_model.dart';
 import '../models/queue_model.dart';
 
@@ -146,6 +147,37 @@ class FirestoreService {
           return snapshot.docs.map((document) {
             return QueueModel.fromMap(document.id, document.data());
           }).toList();
+        });
+  }
+
+  // =====================================================
+  // 8. MEMANTAU COUNTER ANTREAN HARIAN
+  // =====================================================
+
+  /// Counter harian layanan (nomor terakhir dan nomor yang sedang dilayani).
+  /// Dipakai halaman mahasiswa untuk menampilkan nomor yang sedang dilayani
+  /// dan menghitung posisi antrean (lihat QueueProgress).
+  /// Mengembalikan counter kosong jika dokumen hari ini belum dibuat.
+  Stream<DailyCounter> watchDailyCounter({
+    required String layananId,
+    String? tanggal,
+  }) {
+    final date = tanggal ?? DateKeyUtils.today();
+
+    return _db
+        .collection(AppCollections.layanan)
+        .doc(layananId)
+        .collection('harian')
+        .doc(date)
+        .snapshots()
+        .map((document) {
+          final data = document.data();
+
+          if (!document.exists || data == null) {
+            return const DailyCounter();
+          }
+
+          return DailyCounter.fromMap(data);
         });
   }
 }

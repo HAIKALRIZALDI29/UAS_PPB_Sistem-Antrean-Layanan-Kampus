@@ -5,7 +5,7 @@
 // Bukan pengganti pekerjaan A. Hapus folder screens/temp/ setelah
 // builder di main.dart diganti dengan halaman asli.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -37,6 +37,11 @@ class _TempMahasiswaHomeScreenState extends State<TempMahasiswaHomeScreen> {
       appBar: AppBar(
         title: const Text('CampusQueue'),
         actions: [
+          IconButton(
+            tooltip: 'Riwayat',
+            icon: const Icon(Icons.history),
+            onPressed: () => context.go('/mahasiswa/riwayat'),
+          ),
           IconButton(
             tooltip: 'Keluar',
             icon: const Icon(Icons.logout),

@@ -40,6 +40,7 @@ dependencies:
   go_router: ^18.1.4
   provider: ^6.1.5+1
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -268,6 +268,48 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
       );
     } catch (error) {
       _showMessage('Gagal mengubah status layanan: ${_errorMessage(error)}');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+    }
+  }
+
+  // =====================================================
+  // 4B. MENGATUR LOKASI, JAM, DAN ESTIMASI LAYANAN
+  // =====================================================
+
+  Future<void> _editServiceSettings({
+    required ServiceModel service,
+    required String layananId,
+  }) async {
+    if (_isProcessing) return;
+
+    final result = await showDialog<_ServiceSettingsResult>(
+      context: context,
+      builder: (dialogContext) => _ServiceSettingsDialog(service: service),
+    );
+
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _isProcessing = true;
+    });
+
+    try {
+      await _queueService.updateServiceSettings(
+        layananId: layananId,
+        lokasi: result.lokasi,
+        jamBuka: result.jamBuka,
+        jamTutup: result.jamTutup,
+        estimasiMenit: result.estimasiMenit,
+      );
+
+      _showMessage('Pengaturan layanan berhasil disimpan.');
+    } catch (error) {
+      _showMessage('Gagal menyimpan pengaturan: ${_errorMessage(error)}');
     } finally {
       if (mounted) {
         setState(() {
@@ -654,6 +696,25 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
               alignment: Alignment.centerRight,
 
               child: _buildStatusChip(isOpen ? 'Buka' : 'Tutup', isOpen),
+            ),
+
+            const SizedBox(height: 8),
+
+            Align(
+              alignment: Alignment.centerRight,
+
+              child: OutlinedButton.icon(
+                onPressed: _isProcessing
+                    ? null
+                    : () => _editServiceSettings(
+                        service: service,
+                        layananId: layananId,
+                      ),
+
+                icon: const Icon(Icons.edit_outlined, size: 18),
+
+                label: const Text('Atur lokasi, jam, dan estimasi'),
+              ),
             ),
           ],
         ),
@@ -1182,6 +1243,213 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+// =====================================================
+// DIALOG PENGATURAN LAYANAN
+// =====================================================
+
+class _ServiceSettingsResult {
+  final String lokasi;
+  final String jamBuka;
+  final String jamTutup;
+  final int estimasiMenit;
+
+  const _ServiceSettingsResult({
+    required this.lokasi,
+    required this.jamBuka,
+    required this.jamTutup,
+    required this.estimasiMenit,
+  });
+}
+
+class _ServiceSettingsDialog extends StatefulWidget {
+  final ServiceModel service;
+
+  const _ServiceSettingsDialog({required this.service});
+
+  @override
+  State<_ServiceSettingsDialog> createState() => _ServiceSettingsDialogState();
+}
+
+class _ServiceSettingsDialogState extends State<_ServiceSettingsDialog> {
+  final _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _lokasiController = TextEditingController(
+    text: widget.service.lokasi,
+  );
+
+  late final TextEditingController _jamBukaController = TextEditingController(
+    text: widget.service.jamBuka,
+  );
+
+  late final TextEditingController _jamTutupController = TextEditingController(
+    text: widget.service.jamTutup,
+  );
+
+  late final TextEditingController _estimasiController = TextEditingController(
+    text: widget.service.estimasiMenit > 0
+        ? widget.service.estimasiMenit.toString()
+        : '',
+  );
+
+  String? _formError;
+
+  @override
+  void dispose() {
+    _lokasiController.dispose();
+    _jamBukaController.dispose();
+    _jamTutupController.dispose();
+    _estimasiController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final estimasi = int.parse(_estimasiController.text.trim());
+
+    // Pemeriksaan gabungan (jam tutup harus setelah jam buka).
+    final error = QueueService.validateServiceSettings(
+      lokasi: _lokasiController.text,
+      jamBuka: _jamBukaController.text,
+      jamTutup: _jamTutupController.text,
+      estimasiMenit: estimasi,
+    );
+
+    if (error != null) {
+      setState(() {
+        _formError = error;
+      });
+      return;
+    }
+
+    Navigator.of(context).pop(
+      _ServiceSettingsResult(
+        lokasi: _lokasiController.text.trim(),
+        jamBuka: _jamBukaController.text.trim(),
+        jamTutup: _jamTutupController.text.trim(),
+        estimasiMenit: estimasi,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Atur Layanan'),
+
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+
+            children: [
+              TextFormField(
+                controller: _lokasiController,
+
+                decoration: const InputDecoration(
+                  labelText: 'Lokasi loket',
+                  border: OutlineInputBorder(),
+                ),
+
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Lokasi wajib diisi.';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 12),
+
+              TextFormField(
+                controller: _jamBukaController,
+
+                keyboardType: TextInputType.datetime,
+
+                decoration: const InputDecoration(
+                  labelText: 'Jam buka (HH:mm)',
+                  hintText: '07:30',
+                  border: OutlineInputBorder(),
+                ),
+
+                validator: (value) {
+                  if (!QueueService.isValidTime(value ?? '')) {
+                    return 'Format jam HH:mm.';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 12),
+
+              TextFormField(
+                controller: _jamTutupController,
+
+                keyboardType: TextInputType.datetime,
+
+                decoration: const InputDecoration(
+                  labelText: 'Jam tutup (HH:mm)',
+                  hintText: '15:00',
+                  border: OutlineInputBorder(),
+                ),
+
+                validator: (value) {
+                  if (!QueueService.isValidTime(value ?? '')) {
+                    return 'Format jam HH:mm.';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 12),
+
+              TextFormField(
+                controller: _estimasiController,
+
+                keyboardType: TextInputType.number,
+
+                decoration: const InputDecoration(
+                  labelText: 'Estimasi menit per orang',
+                  border: OutlineInputBorder(),
+                ),
+
+                validator: (value) {
+                  final number = int.tryParse((value ?? '').trim());
+
+                  if (number == null || number < 1 || number > 180) {
+                    return 'Isi angka 1 sampai 180.';
+                  }
+                  return null;
+                },
+              ),
+
+              if (_formError != null) ...[
+                const SizedBox(height: 12),
+
+                Text(
+                  _formError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+
+        FilledButton(onPressed: _submit, child: const Text('Simpan')),
+      ],
     );
   }
 }

@@ -1,12 +1,15 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/utils/seed_data.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'routes/app_router.dart';
 import 'screens/petugas/petugas_dashboard_screen.dart';
 import 'screens/temp/temp_auth_screens.dart';
+import 'screens/temp/temp_flow_screens.dart';
 import 'screens/temp/temp_mahasiswa_screens.dart';
 
 // =====================================================
@@ -26,6 +29,22 @@ Future<void> main() async {
   } catch (error) {
     runApp(FirebaseErrorApp(error: error));
     return;
+  }
+
+  // Mengisi data awal layanan. Hanya berjalan di mode debug dan hanya jika
+  // diminta secara eksplisit:
+  //   flutter run --dart-define=SEED=true
+  // Jalankan SEBELUM firestore.rules di-deploy (rules menolak penulisan
+  // koleksi layanan dari aplikasi). Dokumen yang sudah ada tidak ditimpa.
+  const shouldSeed = bool.fromEnvironment('SEED');
+
+  if (kDebugMode && shouldSeed) {
+    try {
+      await SeedData.seedServices();
+      debugPrint('Seed layanan selesai.');
+    } catch (error) {
+      debugPrint('Seed layanan gagal: $error');
+    }
   }
 
   runApp(const CampusQueueApp());
@@ -65,20 +84,14 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
       mahasiswaHomeBuilder: (context, state) => const TempMahasiswaHomeScreen(),
       serviceListBuilder: (context, state) =>
           const TempPlaceholderScreen(title: 'Daftar Layanan'),
-      serviceDetailBuilder: (context, state) => TempPlaceholderScreen(
-        title: 'Detail Layanan',
-        detail: 'layananId: ${state.pathParameters['layananId']}',
-      ),
-      ticketBuilder: (context, state) => TempPlaceholderScreen(
-        title: 'Tiket Antrean',
-        detail: 'antreanId: ${state.pathParameters['antreanId']}',
-      ),
-      monitoringBuilder: (context, state) => TempPlaceholderScreen(
-        title: 'Monitoring Antrean',
-        detail: 'antreanId: ${state.pathParameters['antreanId']}',
-      ),
-      historyBuilder: (context, state) =>
-          const TempPlaceholderScreen(title: 'Riwayat Antrean'),
+      serviceDetailBuilder: (context, state) =>
+          TempServiceDetailScreen(layananId: state.pathParameters['layananId']!),
+      ticketBuilder: (context, state) =>
+          TempTicketScreen(antreanId: state.pathParameters['antreanId']!),
+      // Monitoring sementara memakai layar tiket (sudah realtime).
+      monitoringBuilder: (context, state) =>
+          TempTicketScreen(antreanId: state.pathParameters['antreanId']!),
+      historyBuilder: (context, state) => const TempHistoryScreen(),
       petugasDashboardBuilder: (context, state) =>
           const PetugasDashboardScreen(),
     );
@@ -99,6 +112,17 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
         title: 'CampusQueue',
         debugShowCheckedModeBanner: false,
         routerConfig: _appRouter.router,
+
+        // Daftarkan delegate lokalisasi secara eksplisit. Tanpa ini, widget
+        // seperti TextField bisa gagal dengan "No MaterialLocalizations found"
+        // (terutama di Flutter web). Teks aplikasi tetap Bahasa Indonesia;
+        // hanya label bawaan Flutter yang memakai bahasa Inggris.
+        locale: const Locale('en', 'US'),
+        supportedLocales: const [Locale('en', 'US')],
+        localizationsDelegates: const [
+          DefaultMaterialLocalizations.delegate,
+          DefaultWidgetsLocalizations.delegate,
+        ],
 
         // Tema sementara. Digantikan app_theme.dart milik Anggota A.
         theme: ThemeData(

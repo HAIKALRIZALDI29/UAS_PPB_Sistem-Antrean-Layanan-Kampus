@@ -26,14 +26,14 @@ Mahasiswa mengambil nomor antrean dari smartphone, memantau posisinya secara rea
 ```text
 lib/
 ├── main.dart                 # Firebase init, AuthProvider, AppRouter
-├── core/                     # konstanta, util tanggal, seed data
-├── models/                   # UserModel, ServiceModel, QueueModel
+├── core/                     # konstanta, util tanggal, util antrean, seed data
+├── models/                   # UserModel, ServiceModel, QueueModel, DailyCounter
 ├── services/                 # AuthService, FirestoreService, QueueService
 ├── providers/                # AuthProvider
 ├── routes/                   # AppRouter (redirect berdasarkan role)
 └── screens/
     ├── petugas/              # dashboard petugas
-    └── temp/                 # placeholder sementara sebelum UI mahasiswa siap
+    └── temp/                 # layar sementara untuk uji integrasi, diganti UI mahasiswa
 ```
 
 Detail arsitektur, kontrak integrasi, dan rancangan Firestore ada di [docs/arsitektur.md](docs/arsitektur.md).
@@ -55,8 +55,12 @@ Detail arsitektur, kontrak integrasi, dan rancangan Firestore ada di [docs/arsit
 6. Buat akun petugas secara manual (tidak ada registrasi publik untuk petugas):
    - Authentication > Add user (email dan password).
    - Firestore > `users/{uid}` dengan field `nama`, `nim` (`-`), `role` = `petugas`, `layananId` (contoh `A`).
-7. Isi koleksi `layanan` dengan data aktual hasil pendataan kelompok (lihat `lib/core/utils/seed_data.dart`).
-8. Buat composite index yang dibutuhkan (lihat bagian Index di dokumen arsitektur).
+7. Isi `lib/core/utils/seed_data.dart` dengan data aktual (lokasi, jam, estimasi), lalu jalankan sekali:
+   ```bash
+   flutter run --dart-define=SEED=true
+   ```
+   Seed hanya berjalan di mode debug, tidak menimpa dokumen yang sudah ada, dan harus dilakukan sebelum Rules di-deploy.
+8. Deploy Security Rules dan index sesuai [docs/pengujian.md](docs/pengujian.md) bagian C.
 
 ## Menjalankan aplikasi
 
@@ -67,6 +71,10 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## Pengujian
+
+Skenario fungsional dan pengujian Security Rules ada di [docs/pengujian.md](docs/pengujian.md). Unit test dijalankan dengan `flutter test`.
 
 ## Aturan antrean
 
@@ -90,4 +98,4 @@ Tanpa push notification, tanpa verifikasi lokasi, akun petugas dibuat pengembang
 
 ## Status pengembangan
 
-Bagian ini diperbarui sesuai hasil pengujian nyata. Belum ada klaim fitur "selesai" tanpa pengujian di perangkat atau emulator.
+Bagian ini diperbarui sesuai hasil pengujian nyata. Fitur baru dinyatakan selesai hanya setelah diuji di perangkat atau emulator dan hasilnya tercatat di [docs/pengujian.md](docs/pengujian.md).

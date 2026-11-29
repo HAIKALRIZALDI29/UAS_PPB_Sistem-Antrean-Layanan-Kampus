@@ -1,6 +1,5 @@
-
-
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -21,16 +20,32 @@ String _authErrorMessage(Object error) {
         return 'Email sudah digunakan.';
       case 'weak-password':
         return 'Password terlalu lemah.';
+      case 'operation-not-allowed':
+        return 'Login email/password belum diaktifkan di Firebase Console '
+            '(Authentication > Sign-in method).';
       case 'network-request-failed':
         return 'Periksa koneksi internet.';
       case 'too-many-requests':
         return 'Terlalu banyak percobaan. Coba kembali nanti.';
       default:
-        return error.message ?? 'Terjadi kesalahan autentikasi.';
+        // Sertakan kode agar penyebab bisa dilacak.
+        return '[${error.code}] ${error.message ?? 'Kesalahan autentikasi.'}';
     }
   }
 
-  return error.toString().replaceFirst('Exception: ', '');
+  // Kesalahan Firestore, misalnya Security Rules menolak penulisan profil.
+  if (error is FirebaseException) {
+    if (error.code == 'permission-denied') {
+      return 'Firestore menolak penyimpanan profil (permission-denied). '
+          'Periksa Security Rules.';
+    }
+
+    return '[${error.plugin}/${error.code}] ${error.message ?? ''}';
+  }
+
+  // Selain itu tampilkan jenis error dan isinya.
+  return '${error.runtimeType}: '
+      '${error.toString().replaceFirst('Exception: ', '')}';
 }
 
 // -----------------------------------------------------

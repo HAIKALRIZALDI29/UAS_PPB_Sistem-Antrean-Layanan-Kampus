@@ -369,6 +369,72 @@ class QueueService {
   }
 
   // =====================================================
+  // 6B. MENGATUR LOKASI, JAM, DAN ESTIMASI LAYANAN
+  // =====================================================
+
+  /// Mengubah lokasi, jam operasional, dan estimasi menit per orang.
+  /// Nama layanan dan daftar keperluan tidak diubah dari aplikasi.
+  Future<void> updateServiceSettings({
+    required String layananId,
+    required String lokasi,
+    required String jamBuka,
+    required String jamTutup,
+    required int estimasiMenit,
+  }) async {
+    final error = validateServiceSettings(
+      lokasi: lokasi,
+      jamBuka: jamBuka,
+      jamTutup: jamTutup,
+      estimasiMenit: estimasiMenit,
+    );
+
+    if (error != null) {
+      throw StateError(error);
+    }
+
+    final serviceRef = _db.collection(AppCollections.layanan).doc(layananId);
+
+    await serviceRef.update({
+      'lokasi': lokasi.trim(),
+      'jamBuka': jamBuka.trim(),
+      'jamTutup': jamTutup.trim(),
+      'estimasiMenit': estimasiMenit,
+    });
+  }
+
+  /// Format jam 24 jam "HH:mm" (contoh 07:30).
+  static bool isValidTime(String value) {
+    return RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(value.trim());
+  }
+
+  /// Mengembalikan pesan kesalahan, atau null jika semua data valid.
+  static String? validateServiceSettings({
+    required String lokasi,
+    required String jamBuka,
+    required String jamTutup,
+    required int estimasiMenit,
+  }) {
+    if (lokasi.trim().isEmpty) {
+      return 'Lokasi layanan wajib diisi.';
+    }
+
+    if (!isValidTime(jamBuka) || !isValidTime(jamTutup)) {
+      return 'Jam harus berformat HH:mm, contoh 07:30.';
+    }
+
+    // Format HH:mm yang sudah valid bisa dibandingkan sebagai teks.
+    if (jamBuka.trim().compareTo(jamTutup.trim()) >= 0) {
+      return 'Jam tutup harus setelah jam buka.';
+    }
+
+    if (estimasiMenit < 1 || estimasiMenit > 180) {
+      return 'Estimasi harus antara 1 dan 180 menit.';
+    }
+
+    return null;
+  }
+
+  // =====================================================
   // 7. MENGAMBIL ANGKA URUT DARI NOMOR ANTREAN
   // =====================================================
 

@@ -1,8 +1,13 @@
 rules_version = '2';
 
-// DRAFT Security Rules CampusQueue (Mahasiswa B).
-// STATUS: belum diuji di emulator / Rules Playground.
-// Jangan di-deploy ke project sebelum diuji (lihat docs/arsitektur.md).
+// Security Rules CampusQueue (Mahasiswa B).
+// Uji dulu di Rules Playground sesuai docs/pengujian.md sebelum deploy.
+//
+// Keterbatasan yang diketahui:
+// - Mahasiswa yang memodifikasi klien dapat menaikkan lastNumber tanpa
+//   membuat tiket (nomor "terlewat"). Tidak mengganggu data mahasiswa lain.
+// - Pengecekan satu tiket aktif per layanan per hari dilakukan di aplikasi
+//   (QueueService.takeTicket), bukan di Rules.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -65,10 +70,19 @@ service cloud.firestore {
       // Data layanan dibuat lewat Console / seed saat setup.
       allow create, delete: if false;
 
-      // Petugas unit tersebut hanya boleh membuka/menutup layanan.
+      // Petugas unit tersebut hanya boleh mengubah status buka/tutup,
+      // lokasi, jam operasional, dan estimasi. Nama layanan dan daftar
+      // keperluan tidak bisa diubah dari aplikasi.
       allow update: if petugasOf(layananId)
         && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['isOpen']);
+            .hasOnly(['isOpen', 'lokasi', 'jamBuka', 'jamTutup', 'estimasiMenit'])
+        && request.resource.data.isOpen is bool
+        && request.resource.data.lokasi is string
+        && request.resource.data.jamBuka is string
+        && request.resource.data.jamTutup is string
+        && request.resource.data.estimasiMenit is int
+        && request.resource.data.estimasiMenit >= 0
+        && request.resource.data.estimasiMenit <= 180;
 
       // ------ counter harian ------
 
