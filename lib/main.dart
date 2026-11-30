@@ -1,9 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/utils/seed_data.dart';
+import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'routes/app_router.dart';
@@ -124,13 +125,8 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
           DefaultWidgetsLocalizations.delegate,
         ],
 
-        // Tema sementara. Digantikan app_theme.dart milik Anggota A.
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E8B)),
-          scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-          appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
-        ),
+        // Tema aplikasi dari lib/core/theme/app_theme.dart (Anggota A).
+        theme: AppTheme.light,
       ),
     );
   }
