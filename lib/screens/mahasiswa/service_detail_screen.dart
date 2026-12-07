@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/operating_hours.dart';
 import '../../core/utils/queue_utils.dart';
 import '../../core/utils/ui_text.dart';
 import '../../models/service_model.dart';
@@ -97,12 +98,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               );
             }
 
+            final withinHours = OperatingHours.isWithin(
+              jamBuka: service.jamBuka,
+              jamTutup: service.jamTutup,
+            );
+            final canTake = service.isOpen && withinHours;
+
             return ListView(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
               children: [
                 header,
                 const SizedBox(height: 14),
-                _ServiceHero(service: service),
+                _ServiceHero(service: service, withinHours: withinHours),
                 const SizedBox(height: 14),
                 SectionCard(
                   title: 'Pilih keperluanmu',
@@ -119,7 +126,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           label: service.keperluan[i],
                           selected: _selected == service.keperluan[i],
                           showDivider: i < service.keperluan.length - 1,
-                          enabled: service.isOpen && !_isSubmitting,
+                          enabled: canTake && !_isSubmitting,
                           onTap: () {
                             setState(() => _selected = service.keperluan[i]);
                           },
@@ -130,7 +137,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             FilledButton(
-                              onPressed: (!service.isOpen || _isSubmitting)
+                              onPressed: (!canTake || _isSubmitting)
                                   ? null
                                   : () => _takeTicket(service),
                               child: _isSubmitting
@@ -143,9 +150,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                       ),
                                     )
                                   : Text(
-                                      service.isOpen
+                                      !service.isOpen
+                                          ? 'Loket sedang tutup'
+                                          : withinHours
                                           ? 'Ambil nomor antrean'
-                                          : 'Loket sedang tutup',
+                                          : 'Di luar jam layanan',
                                     ),
                             ),
                             const SizedBox(height: 10),
@@ -174,8 +183,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
 class _ServiceHero extends StatelessWidget {
   final ServiceModel service;
+  final bool withinHours;
 
-  const _ServiceHero({required this.service});
+  const _ServiceHero({required this.service, required this.withinHours});
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +221,9 @@ class _ServiceHero extends StatelessWidget {
 
             final kondisi = !service.isOpen
                 ? 'Loket sedang tutup, jadi nomor belum bisa diambil.'
+                : !withinHours
+                ? '${OperatingHours.closedMessage(jamBuka: service.jamBuka, jamTutup: service.jamTutup)} '
+                      'Datang lagi saat jam layanan.'
                 : dilayani == null
                     ? 'Belum ada yang dipanggil hari ini. '
                           '${counter.outstanding} orang sudah mengambil nomor.'

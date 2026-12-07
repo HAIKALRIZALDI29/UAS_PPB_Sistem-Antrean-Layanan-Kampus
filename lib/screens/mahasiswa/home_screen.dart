@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/operating_hours.dart';
 import '../../core/utils/queue_utils.dart';
 import '../../core/utils/ui_text.dart';
 import '../../models/queue_model.dart';
@@ -311,10 +312,20 @@ class _ServiceStatusRow extends StatelessWidget {
       child: CounterBuilder(
         layananId: service.id,
         builder: (context, counter) {
-          final subtitle = service.isOpen
+          final withinHours = OperatingHours.isWithin(
+            jamBuka: service.jamBuka,
+            jamTutup: service.jamTutup,
+          );
+          final open = service.isOpen && withinHours;
+          final subtitle = open
               ? '${counter.outstanding} orang menunggu'
+              : service.isOpen
+              ? OperatingHours.closedMessage(
+                  jamBuka: service.jamBuka,
+                  jamTutup: service.jamTutup,
+                )
               : 'Tutup${service.jamBuka.isNotEmpty ? ', buka pukul ${service.jamBuka}' : ''}';
-          final dilayani = service.isOpen && counter.currentNumber > 0
+          final dilayani = open && counter.currentNumber > 0
               ? QueueService.formatQueueNumber(
                   service.id,
                   counter.currentNumber,
@@ -332,7 +343,7 @@ class _ServiceStatusRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: service.isOpen
+                        color: open
                             ? AppColors.ink
                             : AppColors.textMuted,
                       ),
@@ -342,7 +353,7 @@ class _ServiceStatusRow extends StatelessWidget {
                       subtitle,
                       style: TextStyle(
                         fontSize: 12,
-                        color: service.isOpen
+                        color: open
                             ? AppColors.textMuted
                             : AppColors.textFaint,
                       ),
@@ -357,7 +368,7 @@ class _ServiceStatusRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: service.isOpen
+                    color: open
                         ? AppColors.navy
                         : const Color(0xFFB8C2CE),
                   ),

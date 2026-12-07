@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/utils/operating_hours.dart';
 import '../core/utils/date_utils.dart';
 import '../models/queue_model.dart';
 
@@ -108,6 +109,15 @@ class QueueService {
 
       if (serviceData['isOpen'] != true) {
         throw StateError('Layanan sedang ditutup.');
+      }
+
+      final jamBuka = (serviceData['jamBuka'] as String?) ?? '';
+      final jamTutup = (serviceData['jamTutup'] as String?) ?? '';
+
+      if (!OperatingHours.isWithin(jamBuka: jamBuka, jamTutup: jamTutup)) {
+        throw StateError(
+          OperatingHours.closedMessage(jamBuka: jamBuka, jamTutup: jamTutup),
+        );
       }
 
       final keperluanList = serviceData['keperluan'];

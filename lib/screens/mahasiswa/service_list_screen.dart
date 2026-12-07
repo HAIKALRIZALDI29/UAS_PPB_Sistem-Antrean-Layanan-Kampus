@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/operating_hours.dart';
 import '../../core/utils/ui_text.dart';
 import '../../models/service_model.dart';
 import '../../services/firestore_service.dart';
@@ -156,7 +157,11 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = service.isOpen;
+    final withinHours = OperatingHours.isWithin(
+      jamBuka: service.jamBuka,
+      jamTutup: service.jamTutup,
+    );
+    final open = service.isOpen && withinHours;
     final kode = service.id.isEmpty ? '?' : service.id[0].toUpperCase();
     final keperluan = service.keperluan.take(3).join(', ');
 
@@ -206,6 +211,11 @@ class _ServiceTile extends StatelessWidget {
                 Text(
                   open
                       ? (keperluan.isEmpty ? service.lokasi : keperluan)
+                      : service.isOpen
+                      ? OperatingHours.closedMessage(
+                          jamBuka: service.jamBuka,
+                          jamTutup: service.jamTutup,
+                        )
                       : 'Tutup${service.jamBuka.isNotEmpty ? ', buka pukul ${service.jamBuka}' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
