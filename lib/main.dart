@@ -3,14 +3,19 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'core/theme/app_theme.dart';
 import 'core/utils/seed_data.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'routes/app_router.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/auth/register_screen.dart';
+import 'screens/mahasiswa/history_screen.dart';
+import 'screens/mahasiswa/home_screen.dart';
+import 'screens/mahasiswa/service_detail_screen.dart';
+import 'screens/mahasiswa/service_list_screen.dart';
+import 'screens/mahasiswa/ticket_screen.dart';
 import 'screens/petugas/petugas_dashboard_screen.dart';
-import 'screens/temp/temp_auth_screens.dart';
-import 'screens/temp/temp_flow_screens.dart';
-import 'screens/temp/temp_mahasiswa_screens.dart';
 
 // =====================================================
 // 1. ENTRY POINT
@@ -71,27 +76,21 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
 
     _authProvider = AuthProvider();
 
-    // Builder bertanda "Temp" adalah placeholder sementara.
-    // Anggota A mengganti dengan halaman aslinya, contoh:
-    //   loginBuilder: (context, state) => const LoginScreen(),
-    //   ticketBuilder: (context, state) => TicketScreen(
-    //     antreanId: state.pathParameters['antreanId']!,
-    //   ),
+    // Halaman mahasiswa (Anggota A) dan dashboard petugas (Anggota B).
     _appRouter = AppRouter(
       authProvider: _authProvider,
-      loginBuilder: (context, state) => const TempLoginScreen(),
-      registerBuilder: (context, state) => const TempRegisterScreen(),
-      mahasiswaHomeBuilder: (context, state) => const TempMahasiswaHomeScreen(),
-      serviceListBuilder: (context, state) =>
-          const TempPlaceholderScreen(title: 'Daftar Layanan'),
+      loginBuilder: (context, state) => const LoginScreen(),
+      registerBuilder: (context, state) => const RegisterScreen(),
+      mahasiswaHomeBuilder: (context, state) => const HomeScreen(),
+      serviceListBuilder: (context, state) => const ServiceListScreen(),
       serviceDetailBuilder: (context, state) =>
-          TempServiceDetailScreen(layananId: state.pathParameters['layananId']!),
+          ServiceDetailScreen(layananId: state.pathParameters['layananId']!),
       ticketBuilder: (context, state) =>
-          TempTicketScreen(antreanId: state.pathParameters['antreanId']!),
-      // Monitoring sementara memakai layar tiket (sudah realtime).
+          TicketScreen(antreanId: state.pathParameters['antreanId']!),
+      // Monitoring memakai halaman tiket yang sudah realtime.
       monitoringBuilder: (context, state) =>
-          TempTicketScreen(antreanId: state.pathParameters['antreanId']!),
-      historyBuilder: (context, state) => const TempHistoryScreen(),
+          TicketScreen(antreanId: state.pathParameters['antreanId']!),
+      historyBuilder: (context, state) => const HistoryScreen(),
       petugasDashboardBuilder: (context, state) =>
           const PetugasDashboardScreen(),
     );
@@ -113,13 +112,8 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
         debugShowCheckedModeBanner: false,
         routerConfig: _appRouter.router,
 
-        // Tema sementara. Digantikan app_theme.dart milik Anggota A.
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E8B)),
-          scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-          appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
-        ),
+        // Tema aplikasi dari lib/core/theme/app_theme.dart (Anggota A).
+        theme: AppTheme.light,
       ),
     );
   }
