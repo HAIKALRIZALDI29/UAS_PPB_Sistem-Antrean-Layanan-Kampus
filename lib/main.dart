@@ -113,17 +113,6 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
         debugShowCheckedModeBanner: false,
         routerConfig: _appRouter.router,
 
-        // Daftarkan delegate lokalisasi secara eksplisit. Tanpa ini, widget
-        // seperti TextField bisa gagal dengan "No MaterialLocalizations found"
-        // (terutama di Flutter web). Teks aplikasi tetap Bahasa Indonesia;
-        // hanya label bawaan Flutter yang memakai bahasa Inggris.
-        locale: const Locale('en', 'US'),
-        supportedLocales: const [Locale('en', 'US')],
-        localizationsDelegates: const [
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
-
         // Tema sementara. Digantikan app_theme.dart milik Anggota A.
         theme: ThemeData(
           useMaterial3: true,
