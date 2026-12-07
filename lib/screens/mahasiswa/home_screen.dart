@@ -16,6 +16,7 @@ import '../../services/queue_service.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/counter_builder.dart';
 import '../../widgets/cq_widgets.dart';
+import '../../widgets/minute_ticker.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -255,26 +256,35 @@ class _TicketHero extends StatelessWidget {
                     )
                   : null;
 
-              final kalimat = StringBuffer();
-              kalimat.write(
-                dilayani == null
-                    ? 'Loket belum mulai memanggil. '
-                    : 'Loket sedang melayani $dilayani. ',
-              );
-              if (ahead == 0) {
-                kalimat.write('Kamu berikutnya, bersiaplah.');
-              } else {
-                kalimat.write('Masih ada $ahead orang sebelum kamu');
-                kalimat.write(menit > 0 ? ', sekitar $menit menit lagi.' : '.');
-              }
+              return MinuteTicker(
+                builder: (context, now) {
+                  final kalimat = StringBuffer();
+                  kalimat.write(
+                    dilayani == null
+                        ? 'Loket belum mulai memanggil. '
+                        : 'Loket sedang melayani $dilayani. ',
+                  );
+                  if (ahead == 0) {
+                    kalimat.write('Kamu berikutnya, bersiaplah.');
+                  } else {
+                    kalimat.write('Masih ada $ahead orang sebelum kamu');
+                    kalimat.write(
+                      menit > 0
+                          ? ', perkiraan dilayani pukul '
+                                '${UiText.jam(now.add(Duration(minutes: menit)))}.'
+                          : '.',
+                    );
+                  }
 
-              return Text(
-                kalimat.toString(),
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.55,
-                  color: AppColors.onHero,
-                ),
+                  return Text(
+                    kalimat.toString(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.55,
+                      color: AppColors.onHero,
+                    ),
+                  );
+                },
               );
             },
           ),

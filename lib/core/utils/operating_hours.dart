@@ -40,6 +40,28 @@ class OperatingHours {
     return current >= open || current < close;
   }
 
+  /// true jika [time] sudah lewat jam tutup hari [today] (atau sudah
+  /// berganti hari). Jam tidak valid atau jam yang melewati tengah malam
+  /// dianggap tidak membatasi.
+  static bool isPastClosing({
+    required DateTime time,
+    required String jamBuka,
+    required String jamTutup,
+    DateTime? today,
+  }) {
+    final open = parseMinutes(jamBuka);
+    final close = parseMinutes(jamTutup);
+    if (open == null || close == null || open >= close) return false;
+
+    final base = today ?? DateTime.now();
+    final sameDay = time.year == base.year &&
+        time.month == base.month &&
+        time.day == base.day;
+    if (!sameDay) return time.isAfter(base);
+
+    return time.hour * 60 + time.minute >= close;
+  }
+
   /// Kalimat untuk pengguna saat loket di luar jam layanan.
   static String closedMessage({
     required String jamBuka,

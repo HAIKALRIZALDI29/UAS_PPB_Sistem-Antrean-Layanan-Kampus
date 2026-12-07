@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/operating_hours.dart';
 import '../../core/utils/queue_utils.dart';
 import '../../core/utils/ui_text.dart';
 import '../../models/daily_counter_model.dart';
@@ -13,6 +14,7 @@ import '../../services/firestore_service.dart';
 import '../../services/queue_service.dart';
 import '../../widgets/counter_builder.dart';
 import '../../widgets/cq_widgets.dart';
+import '../../widgets/minute_ticker.dart';
 
 /// Tiket realtime: nomor, posisi di antrean, estimasi, dan pembatalan.
 /// Dipakai untuk rute tiket dan monitoring.
@@ -172,6 +174,8 @@ class _TicketScreenState extends State<TicketScreen> {
                           ticket: ticket,
                           counter: counter,
                           estimasiMenit: service?.estimasiMenit ?? 0,
+                          jamBuka: service?.jamBuka ?? '',
+                          jamTutup: service?.jamTutup ?? '',
                         ),
                       )
                     else
@@ -254,11 +258,15 @@ class _PositionCard extends StatelessWidget {
   final QueueModel ticket;
   final DailyCounter counter;
   final int estimasiMenit;
+  final String jamBuka;
+  final String jamTutup;
 
   const _PositionCard({
     required this.ticket,
     required this.counter,
     required this.estimasiMenit,
+    required this.jamBuka,
+    required this.jamTutup,
   });
 
   @override
@@ -303,10 +311,8 @@ class _PositionCard extends StatelessWidget {
             : '$ahead orang lagi sebelum kamu.',
       );
       if (menit > 0) {
-        final perkiraan = DateTime.now().add(Duration(minutes: menit));
         kalimat.write(
-          ' Dengan rata-rata $estimasiMenit menit per orang, giliranmu '
-          'sekitar pukul ${UiText.jam(perkiraan)}.',
+          ' Perkiraan dihitung dari rata-rata $estimasiMenit menit per orang.',
         );
       }
     }
@@ -318,6 +324,27 @@ class _PositionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (estimasiMenit > 0) ...[
+            MinuteTicker(
+              builder: (context, now) => _ServeEstimate(
+                serveAt: QueueProgress.estimatedServeTime(
+                  aheadCount: ahead,
+                  estimasiMenit: estimasiMenit,
+                  now: now,
+                )!,
+                isNext: ahead == 0,
+                menit: menit,
+                pastClosing: OperatingHours.isPastClosing(
+                  time: now.add(Duration(minutes: menit)),
+                  jamBuka: jamBuka,
+                  jamTutup: jamTutup,
+                  today: now,
+                ),
+                jamTutup: jamTutup,
+              ),
+            ),
+            const SizedBox(height: 18),
+          ],
           Semantics(
             label: 'Urutan dari nomor di loket sampai nomormu',
             child: Row(
@@ -340,6 +367,96 @@ class _PositionCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Blok besar "Perkiraan dilayani pukul 10.25".
+class _ServeEstimate extends StatelessWidget {
+  final DateTime serveAt;
+  final bool isNext;
+  final int menit;
+  final bool pastClosing;
+  final String jamTutup;
+
+  const _ServeEstimate({
+    required this.serveAt,
+    required this.isNext,
+    required this.menit,
+    required this.pastClosing,
+    required this.jamTutup,
+  });
+
+  static String _durasi(int menit) {
+    if (menit < 60) return '$menit menit lagi';
+    final jam = menit ~/ 60;
+    final sisa = menit % 60;
+    return sisa == 0 ? '$jam jam lagi' : '$jam jam $sisa menit lagi';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keterangan = isNext
+        ? 'Kamu berikutnya'
+        : pastClosing
+        ? 'Bisa melewati jam tutup ${jamTutup.trim()}. Tanyakan ke petugas.'
+        : _durasi(menit);
+
+    return Semantics(
+      label: isNext
+          ? 'Kamu berikutnya dilayani'
+          : 'Perkiraan dilayani pukul ${UiText.jam(serveAt)}',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(
+          color: pastClosing ? const Color(0xFFFFF7E6) : AppColors.skyTint,
+          borderRadius: BorderRadius.circular(AppDecor.radiusControl),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Perkiraan dilayani',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    keterangan,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: pastClosing
+                          ? const Color(0xFF8A5A00)
+                          : AppColors.tealDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              isNext ? 'Sekarang' : UiText.jam(serveAt),
+              style: TextStyle(
+                fontSize: isNext ? 26 : 36,
+                height: 1,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                color: AppColors.navy,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -36,4 +36,22 @@ class QueueProgress {
 
     return aheadCount * estimasiMenit;
   }
+
+  /// Perkiraan jam dilayani = sekarang + (antrean di depan x estimasi).
+  /// Mengembalikan null jika estimasi per orang belum diisi petugas.
+  /// Jika tidak ada antrean di depan, hasilnya sama dengan [now].
+  static DateTime? estimatedServeTime({
+    required int aheadCount,
+    required int estimasiMenit,
+    DateTime? now,
+  }) {
+    if (estimasiMenit <= 0) return null;
+
+    final menit = estimatedMinutes(
+      aheadCount: aheadCount,
+      estimasiMenit: estimasiMenit,
+    );
+
+    return (now ?? DateTime.now()).add(Duration(minutes: menit));
+  }
 }

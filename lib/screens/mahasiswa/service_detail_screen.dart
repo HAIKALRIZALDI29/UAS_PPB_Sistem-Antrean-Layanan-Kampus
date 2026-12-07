@@ -229,7 +229,7 @@ class _ServiceHero extends StatelessWidget {
                           '${counter.outstanding} orang sudah mengambil nomor.'
                     : 'Sedang melayani $dilayani dengan '
                           '${counter.outstanding} orang menunggu'
-                          '${menit > 0 ? ', jadi nomormu kira-kira dipanggil dalam ${_durasi(menit)}.' : '.'}';
+                          '${menit > 0 ? '. Kalau ambil nomor sekarang, perkiraan dilayani pukul ${UiText.jam(DateTime.now().add(Duration(minutes: menit)))} (${_durasi(menit)} lagi).' : '.'}';
 
             return Text(
               '$lokasi$jam$kondisi',
