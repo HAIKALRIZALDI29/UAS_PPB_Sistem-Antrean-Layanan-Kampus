@@ -16,6 +16,8 @@ import 'screens/mahasiswa/service_detail_screen.dart';
 import 'screens/mahasiswa/service_list_screen.dart';
 import 'screens/mahasiswa/ticket_screen.dart';
 import 'screens/petugas/petugas_dashboard_screen.dart';
+import 'services/notification_service.dart';
+import 'services/queue_alert_watcher.dart';
 
 // =====================================================
 // 1. ENTRY POINT
@@ -51,6 +53,10 @@ Future<void> main() async {
       debugPrint('Seed layanan gagal: $error');
     }
   }
+
+  // Notifikasi lokal (Android dan iOS). Gagal disiapkan tidak menghentikan
+  // aplikasi; hanya notifikasinya yang tidak muncul.
+  await NotificationService.instance.init();
 
   runApp(const CampusQueueApp());
 }
@@ -94,10 +100,32 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
       petugasDashboardBuilder: (context, state) =>
           const PetugasDashboardScreen(),
     );
+
+    // Mengetuk notifikasi membuka halaman tiket terkait.
+    NotificationService.instance.onOpenTicket = (antreanId) {
+      _appRouter.router.go('/mahasiswa/tiket/$antreanId');
+    };
+
+    // Pemantau notifikasi hanya aktif untuk akun mahasiswa.
+    _authProvider.addListener(_syncQueueAlerts);
+    _syncQueueAlerts();
+  }
+
+  void _syncQueueAlerts() {
+    final profile = _authProvider.userProfile;
+
+    if (profile != null && profile.role == 'mahasiswa') {
+      QueueAlertWatcher.instance.start(profile.uid);
+    } else {
+      QueueAlertWatcher.instance.stop();
+    }
   }
 
   @override
   void dispose() {
+    _authProvider.removeListener(_syncQueueAlerts);
+    QueueAlertWatcher.instance.stop();
+    NotificationService.instance.onOpenTicket = null;
     _appRouter.dispose();
     _authProvider.dispose();
     super.dispose();

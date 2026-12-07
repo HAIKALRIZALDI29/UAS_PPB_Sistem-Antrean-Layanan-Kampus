@@ -102,7 +102,7 @@ Skenario fungsional dan pengujian Security Rules ada di [docs/pengujian.md](docs
 
 ## Batasan sistem
 
-- Tanpa push notification: pembaruan realtime hanya terlihat saat aplikasi dibuka.
+- Notifikasi bersifat lokal (Android dan iOS): muncul selama aplikasi masih berjalan, termasuk di latar belakang. Jika aplikasi ditutup paksa, notifikasi tidak muncul karena belum memakai Firebase Cloud Messaging.
 - Tanpa verifikasi lokasi, email, dan keunikan NIM saat registrasi.
 - Akun petugas dan daftar keperluan loket dibuat lewat Firebase Console.
 - Pengecekan satu tiket aktif per layanan dilakukan di aplikasi, bukan di Security Rules.
@@ -129,3 +129,4 @@ Bagian ini diperbarui sesuai hasil pengujian nyata. Fitur baru dinyatakan selesa
 | Riwayat antrean | Selesai | Lihat docs/pengujian.md |
 | Dashboard petugas: panggil, selesai, lewati, buka/tutup, atur layanan | Selesai | Lihat docs/pengujian.md |
 | Security Rules dan index Firestore | Selesai | Lihat docs/pengujian.md bagian C |
+| Notifikasi lokal: hampir giliran, dipanggil, dilewati | Selesai | Lihat docs/pengujian.md |
