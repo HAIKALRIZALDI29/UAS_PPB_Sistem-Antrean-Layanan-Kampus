@@ -48,6 +48,9 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
 
   bool _isLoggingOut = false;
 
+  // Loket yang sedang dipilih petugas (untuk petugas multi-layanan).
+  String? _selectedLayananId;
+
   // =====================================================
   // MENYIAPKAN STREAM FIRESTORE
   // =====================================================
@@ -379,8 +382,7 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
     // Memeriksa profil dan role petugas.
     if (profile == null ||
         profile.role != 'petugas' ||
-        profile.layananId == null ||
-        profile.layananId!.isEmpty) {
+        profile.layananIds.isEmpty) {
       return Scaffold(
         body: SafeArea(
           child: ListView(
@@ -393,7 +395,7 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
                 child: MessageView(
                   text:
                       'Akun ini belum terhubung ke loket. Minta admin mengisi '
-                      'field layananId pada dokumen users akun petugas ini.',
+                      'field layananIds pada dokumen users akun petugas ini.',
                 ),
               ),
             ],
@@ -402,8 +404,11 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
       );
     }
 
-    // Mengambil ID layanan dari profil petugas.
-    final layananId = profile.layananId!;
+    // Daftar loket petugas, lalu tentukan loket yang sedang aktif.
+    final layananIds = profile.layananIds;
+    final layananId = layananIds.contains(_selectedLayananId)
+        ? _selectedLayananId!
+        : layananIds.first;
 
     // Menyiapkan stream berdasarkan unit petugas.
     _prepareStreams(layananId);
@@ -413,7 +418,14 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
         child: StreamBuilder<ServiceModel?>(
           stream: _serviceStream,
           builder: (context, snapshot) {
-            final header = _buildHeader(auth: auth, nama: profile.nama);
+            final header = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(auth: auth, nama: profile.nama),
+                if (layananIds.length > 1)
+                  _buildServiceSelector(ids: layananIds, selected: layananId),
+              ],
+            );
 
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData) {
@@ -453,6 +465,41 @@ class _PetugasDashboardScreenState extends State<PetugasDashboardScreen> {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  // =====================================================
+  // PEMILIH LOKET (petugas multi-layanan)
+  // =====================================================
+
+  Widget _buildServiceSelector({
+    required List<String> ids,
+    required String selected,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final id in ids)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text('Loket $id'),
+                  selected: id == selected,
+                  onSelected: _isProcessing
+                      ? null
+                      : (_) {
+                          setState(() {
+                            _selectedLayananId = id;
+                          });
+                        },
+                ),
+              ),
+          ],
         ),
       ),
     );

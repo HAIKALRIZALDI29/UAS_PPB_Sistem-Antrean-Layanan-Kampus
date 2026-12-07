@@ -38,9 +38,12 @@ service cloud.firestore {
       return hasProfile() && profile().role == 'petugas';
     }
 
-    // Petugas hanya boleh mengelola unit sesuai layananId di profilnya.
+    // Petugas boleh mengelola unit yang tercantum di layananIds (array)
+    // pada profilnya. Field lama layananId (string) tetap diterima.
     function petugasOf(layananId) {
-      return isPetugas() && profile().layananId == layananId;
+      return isPetugas()
+        && (profile().get('layananId', null) == layananId
+            || layananId in profile().get('layananIds', []));
     }
 
     // ---------------- users ----------------
