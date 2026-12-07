@@ -153,10 +153,13 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final aktif = item.status == QueueStatus.menunggu ||
-        item.status == QueueStatus.dipanggil;
+    final expired = UiText.isExpired(item);
+    final aktif = !expired &&
+        (item.status == QueueStatus.menunggu ||
+            item.status == QueueStatus.dipanggil);
 
     final statusColor = switch (item.status) {
+      _ when expired => AppColors.textFaint,
       QueueStatus.selesai => AppColors.success,
       QueueStatus.dilewati || QueueStatus.batal => AppColors.textFaint,
       _ => AppColors.tealDark,
@@ -205,7 +208,7 @@ class _HistoryRow extends StatelessWidget {
             ),
           ),
           Text(
-            UiText.status(item.status),
+            UiText.statusOf(item),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,

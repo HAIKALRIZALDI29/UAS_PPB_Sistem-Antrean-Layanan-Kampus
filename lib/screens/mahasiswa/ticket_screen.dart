@@ -154,7 +154,8 @@ class _TicketScreenState extends State<TicketScreen> {
               stream: _serviceStream,
               builder: (context, serviceSnapshot) {
                 final service = serviceSnapshot.data;
-                final waiting = ticket.status == QueueStatus.menunggu;
+                final waiting = ticket.status == QueueStatus.menunggu &&
+                    !UiText.isExpired(ticket);
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
@@ -215,12 +216,13 @@ class _TicketHero extends StatelessWidget {
     final keperluan = ticket.keperluan.isNotEmpty
         ? ' untuk ${ticket.keperluan}'
         : '';
-    final aktif = ticket.status == QueueStatus.menunggu ||
-        ticket.status == QueueStatus.dipanggil;
+    final aktif = !UiText.isExpired(ticket) &&
+        (ticket.status == QueueStatus.menunggu ||
+            ticket.status == QueueStatus.dipanggil);
 
     return HeroCard(
       children: [
-        HeroBadge(text: UiText.status(ticket.status)),
+        HeroBadge(text: UiText.statusOf(ticket)),
         const SizedBox(height: 14),
         Text(
           ticket.nomor,
@@ -443,7 +445,14 @@ class _StatusCard extends StatelessWidget {
         ? service!.lokasi
         : 'loket ${service?.nama ?? ticket.layananId}';
 
+    final expired = UiText.isExpired(ticket);
+
     final (judul, isi) = switch (ticket.status) {
+      _ when expired => (
+        'Tiket kedaluwarsa',
+        'Tiket ini dari tanggal ${UiText.tanggal(ticket.tanggal)} dan tidak '
+            'berlaku lagi. Ambil nomor baru bila masih perlu ke loket.',
+      ),
       QueueStatus.dipanggil => (
         'Giliranmu sekarang',
         'Petugas sudah memanggil ${ticket.nomor}. Datang ke $lokasi dan '
@@ -465,7 +474,7 @@ class _StatusCard extends StatelessWidget {
       _ => ('Status tiket', UiText.status(ticket.status)),
     };
 
-    final dipanggil = ticket.status == QueueStatus.dipanggil;
+    final dipanggil = !expired && ticket.status == QueueStatus.dipanggil;
 
     return Container(
       padding: const EdgeInsets.all(20),

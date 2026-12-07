@@ -2,7 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:intl/intl.dart';
 
+import '../../models/queue_model.dart';
 import '../constants/app_constants.dart';
+import 'date_utils.dart';
 
 /// Teks yang dipakai bersama oleh halaman mahasiswa.
 class UiText {
@@ -58,6 +60,18 @@ class UiText {
       default:
         return status;
     }
+  }
+
+  /// Tiket hari sebelumnya yang tidak sempat dipanggil atau diselesaikan.
+  static bool isExpired(QueueModel ticket) {
+    final active = ticket.status == QueueStatus.menunggu ||
+        ticket.status == QueueStatus.dipanggil;
+    return active && ticket.tanggal.compareTo(DateKeyUtils.today()) < 0;
+  }
+
+  /// Label status yang memperhitungkan tiket kedaluwarsa.
+  static String statusOf(QueueModel ticket) {
+    return isExpired(ticket) ? 'Kedaluwarsa' : status(ticket.status);
   }
 
   /// Jam dalam format Indonesia, contoh 09.15.
