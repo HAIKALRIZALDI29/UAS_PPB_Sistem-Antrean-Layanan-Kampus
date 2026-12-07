@@ -26,14 +26,19 @@ Mahasiswa mengambil nomor antrean dari smartphone, memantau posisinya secara rea
 ```text
 lib/
 ├── main.dart                 # Firebase init, AuthProvider, AppRouter
-├── core/                     # konstanta, util tanggal, util antrean, seed data
+├── core/
+│   ├── constants/            # nama koleksi dan status antrean
+│   ├── theme/                # AppColors, AppTheme (palet dan gaya komponen)
+│   └── utils/                # tanggal, posisi antrean, jam operasional, teks UI, seed data
 ├── models/                   # UserModel, ServiceModel, QueueModel, DailyCounter
 ├── services/                 # AuthService, FirestoreService, QueueService
 ├── providers/                # AuthProvider
 ├── routes/                   # AppRouter (redirect berdasarkan role)
+├── widgets/                  # header, kartu hero, kartu berjudul, menu samping, counter realtime
 └── screens/
-    ├── petugas/              # dashboard petugas
-    └── temp/                 # layar sementara untuk uji integrasi, diganti UI mahasiswa
+    ├── auth/                 # login (dengan lupa password) dan registrasi mahasiswa
+    ├── mahasiswa/            # beranda, daftar loket, pilih keperluan, tiket realtime, riwayat
+    └── petugas/              # dashboard loket: panggil, selesai, lewati, buka/tutup, atur layanan
 ```
 
 Detail arsitektur, kontrak integrasi, dan rancangan Firestore ada di [docs/arsitektur.md](docs/arsitektur.md).
@@ -72,6 +77,16 @@ flutter test
 flutter run
 ```
 
+## Tampilan aplikasi
+
+| Login | Beranda mahasiswa | Pilih keperluan |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Beranda](docs/screenshots/beranda.png) | ![Pilih keperluan](docs/screenshots/keperluan.png) |
+
+| Tiket realtime | Riwayat | Dashboard petugas |
+|---|---|---|
+| ![Tiket](docs/screenshots/tiket.png) | ![Riwayat](docs/screenshots/riwayat.png) | ![Petugas](docs/screenshots/petugas.png) |
+
 ## Pengujian
 
 Skenario fungsional dan pengujian Security Rules ada di [docs/pengujian.md](docs/pengujian.md). Unit test dijalankan dengan `flutter test`.
@@ -82,10 +97,16 @@ Skenario fungsional dan pengujian Security Rules ada di [docs/pengujian.md](docs
 - Counter terpisah per layanan dan per tanggal (`layanan/{id}/harian/{yyyy-MM-dd}`).
 - Satu mahasiswa hanya punya satu tiket aktif per layanan per hari.
 - Status: `menunggu` → `dipanggil` → `selesai` / `dilewati`; mahasiswa dapat `batal` saat masih `menunggu`.
+- Nomor hanya bisa diambil saat loket dibuka petugas dan berada di dalam jam layanan (`jamBuka` sampai `jamTutup`).
+- Tiket dari hari sebelumnya yang belum dipanggil ditampilkan sebagai kedaluwarsa.
 
 ## Batasan sistem
 
-Tanpa push notification, tanpa verifikasi lokasi, akun petugas dibuat pengembang, dan pembaruan realtime berlaku saat aplikasi dibuka.
+- Tanpa push notification: pembaruan realtime hanya terlihat saat aplikasi dibuka.
+- Tanpa verifikasi lokasi, email, dan keunikan NIM saat registrasi.
+- Akun petugas dan daftar keperluan loket dibuat lewat Firebase Console.
+- Pengecekan satu tiket aktif per layanan dilakukan di aplikasi, bukan di Security Rules.
+- Posisi antrean adalah perkiraan: tiket yang dibatalkan atau dilewati tetap terhitung.
 
 ## Tim
 
@@ -99,3 +120,12 @@ Tanpa push notification, tanpa verifikasi lokasi, akun petugas dibuat pengembang
 ## Status pengembangan
 
 Bagian ini diperbarui sesuai hasil pengujian nyata. Fitur baru dinyatakan selesai hanya setelah diuji di perangkat atau emulator dan hasilnya tercatat di [docs/pengujian.md](docs/pengujian.md).
+
+| Fitur | Kode | Diuji |
+|---|---|---|
+| Registrasi, login, lupa password, role | Selesai | Lihat docs/pengujian.md |
+| Daftar loket dan ambil nomor (transaction) | Selesai | Lihat docs/pengujian.md |
+| Tiket realtime, posisi antrean, pembatalan | Selesai | Lihat docs/pengujian.md |
+| Riwayat antrean | Selesai | Lihat docs/pengujian.md |
+| Dashboard petugas: panggil, selesai, lewati, buka/tutup, atur layanan | Selesai | Lihat docs/pengujian.md |
+| Security Rules dan index Firestore | Selesai | Lihat docs/pengujian.md bagian C |
