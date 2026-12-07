@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../screens/mahasiswa/help_screen.dart';
 
 import '../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
@@ -80,7 +81,43 @@ class AppDrawer extends StatelessWidget {
               ),
               item(Icons.home_outlined, 'Beranda', '/mahasiswa'),
               item(Icons.add_rounded, 'Ambil antrean', '/mahasiswa/layanan'),
-              item(Icons.history_rounded, 'Riwayat antrean', '/mahasiswa/riwayat'),
+                            item(Icons.history_rounded, 'Riwayat antrean', '/mahasiswa/riwayat'),
+              Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    final navigator = Navigator.of(context);
+                    navigator.pop();
+                    navigator.push(
+                      MaterialPageRoute(builder: (_) => const HelpScreen()),
+                    );
+                  },
+                  child: const SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        SizedBox(width: 14),
+                        Icon(
+                          Icons.help_outline_rounded,
+                          size: 21,
+                          color: Color(0xFF7D8A9B),
+                        ),
+                        SizedBox(width: 14),
+                        Text(
+                          'Bantuan',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF334155),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.all(12),
