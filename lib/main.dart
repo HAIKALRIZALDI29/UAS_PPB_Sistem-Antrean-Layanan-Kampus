@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/utils/seed_data.dart';
-import 'core/theme/app_theme.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'routes/app_router.dart';
@@ -114,19 +113,13 @@ class _CampusQueueAppState extends State<CampusQueueApp> {
         debugShowCheckedModeBanner: false,
         routerConfig: _appRouter.router,
 
-        // Daftarkan delegate lokalisasi secara eksplisit. Tanpa ini, widget
-        // seperti TextField bisa gagal dengan "No MaterialLocalizations found"
-        // (terutama di Flutter web). Teks aplikasi tetap Bahasa Indonesia;
-        // hanya label bawaan Flutter yang memakai bahasa Inggris.
-        locale: const Locale('en', 'US'),
-        supportedLocales: const [Locale('en', 'US')],
-        localizationsDelegates: const [
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
-
-        // Tema aplikasi dari lib/core/theme/app_theme.dart (Anggota A).
-        theme: AppTheme.light,
+        // Tema sementara. Digantikan app_theme.dart milik Anggota A.
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E8B)),
+          scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+          appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
+        ),
       ),
     );
   }
