@@ -108,6 +108,11 @@ class AuthService {
     });
   }
 
+  // Mengirim email berisi link untuk membuat password baru
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _auth.sendPasswordResetEmail(email: email);
+  }
+
   // Logout pengguna
   Future<void> signOut() async {
     await _auth.signOut();

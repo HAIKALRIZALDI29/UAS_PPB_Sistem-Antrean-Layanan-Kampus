@@ -182,6 +182,15 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // ==================================================
+  // LUPA PASSWORD
+  // ==================================================
+
+  // Tidak mengubah status login; hanya mengirim email reset.
+  Future<void> sendPasswordReset(String email) async {
+    await _authService.sendPasswordResetEmail(email);
+  }
+
+  // ==================================================
   // LOGOUT
   // ==================================================
 
