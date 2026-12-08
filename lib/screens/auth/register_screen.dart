@@ -105,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           controller: _nimController,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
-                            hintText: 'K3524057',
+                            hintText: 'K35.....',
                           ),
                           validator: (v) => _required(v, 'Isi NIM.'),
                         ),
