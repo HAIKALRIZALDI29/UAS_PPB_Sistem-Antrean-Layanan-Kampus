@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   autofocus: true,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    hintText: 'nim@student.uns.ac.id',
+                    hintText: 'masukkan email anda',
                     errorText: errorText,
                   ),
                   onChanged: (_) {
