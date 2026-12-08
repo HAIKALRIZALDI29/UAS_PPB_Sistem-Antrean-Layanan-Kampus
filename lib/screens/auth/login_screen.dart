@@ -197,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
-                            hintText: 'nim@student.uns.ac.id',
+                            hintText: 'masukkan email anda',
                           ),
                           validator: (value) {
                             final text = value?.trim() ?? '';
@@ -285,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         foregroundColor: AppColors.tealDark,
                       ),
                       child: const Text(
-                        'Daftar dengan NIM',
+                        'Daftar disini',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
