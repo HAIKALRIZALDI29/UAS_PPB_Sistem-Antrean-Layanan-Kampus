@@ -197,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
-                            hintText: 'masukkan email anda',
+                            hintText: 'Masukkan email anda',
                           ),
                           validator: (value) {
                             final text = value?.trim() ?? '';
